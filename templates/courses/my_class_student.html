@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="fw-bold mb-3">Ma classe: <span class="badge badge-soft">{{ classroom.name }}</span></h2>
+
+<div class="card rounded-4 mb-3">
+    <div class="card-body">
+        <h5 class="fw-semibold mb-1">Enseignant</h5>
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="text-white-50">{{ teacher.username }}</div>
+            {% if classroom.teacher_id %}
+            <a href="{% url 'dm_chat' classroom.teacher_id %}">DM professeur</a>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+
+<div class="card rounded-4">
+    <div class="card-body">
+        <h5 class="text-white-50">Étudiants</h5>
+        <hr class="hr-soft">
+        {% for s in students %}
+        <div class="text-white-50 py-1">{{ s.username }}</div>
+        {% empty %}
+        <div class="text-white-50">Aucun étudiant.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

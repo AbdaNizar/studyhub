@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">
+        <i class="bi bi-patch-question"></i> Mes Quiz
+    </h2>
+</div>
+
+<div class="row g-4">
+    {% for quiz in quizzes %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card rounded-4 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between mb-3">
+                    <div>
+                        <span class="badge bg-info mb-2">{{ quiz.course_class.name }}</span>
+                        <h5 class="fw-bold mb-0">{{ quiz.title }}</h5>
+                    </div>
+                    {% if quiz.is_active %}
+                    <span class="badge bg-success">Actif</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Inactif</span>
+                    {% endif %}
+                </div>
+                
+                {% if quiz.description %}
+                <p class="text-white-50 small mb-3">{{ quiz.description|truncatewords:15 }}</p>
+                {% endif %}
+                
+                <div class="d-flex gap-3 mb-3 small">
+                    {% if quiz.time_limit %}
+                    <div>
+                        <i class="bi bi-clock text-warning"></i>
+                        <span class="text-white-50">{{ quiz.time_limit }} min</span>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <i class="bi bi-award text-warning"></i>
+                        <span class="text-white-50">{{ quiz.passing_score }}% requis</span>
+                    </div>
+                    <div>
+                        <i class="bi bi-question-circle text-warning"></i>
+                        <span class="text-white-50">{{ quiz.questions.count }} questions</span>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-white-50">Tentatives: {{ quiz.attempts_count }}</small>
+                </div>
+                
+                <a href="{% url 'take_quiz' quiz.id %}" class="btn btn-warning w-100">
+                    <i class="bi bi-play-fill"></i> Passer le quiz
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card rounded-4 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-inbox fs-1 text-white-50 d-block mb-3"></i>
+                <p class="text-white-50 mb-0">Aucun quiz disponible pour le moment</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

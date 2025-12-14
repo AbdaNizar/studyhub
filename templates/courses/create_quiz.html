@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-light btn-sm">
+        <i class="bi bi-arrow-left"></i> Retour au dashboard
+    </a>
+</div>
+
+<div class="card rounded-4 shadow-sm">
+    <div class="card-body">
+        <h3 class="text-white-50">Créer un quiz</h3>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label class="form-label">Classe</label>
+                {{ form.course_class }}
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Titre</label>
+                {{ form.title }}
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Description</label>
+                {{ form.description }}
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Temps limite (minutes)</label>
+                    {{ form.time_limit }}
+                    <small class="text-white-50 d-block">Laissez vide pour aucune limite</small>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Score de passage (%)</label>
+                    {{ form.passing_score }}
+                </div>
+            </div>
+            
+            <div class="mb-3 form-check">
+                {{ form.is_active }}
+                <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                    Quiz actif (visible pour les étudiants)
+                </label>
+            </div>
+            
+            <button type="submit" class="btn btn-warning">
+                <i class="bi bi-plus-lg"></i> Créer le quiz
+            </button>
+        </form>
+        
+        <div class="alert alert-info mt-4">
+            <i class="bi bi-info-circle"></i> Après avoir créé le quiz, vous pourrez ajouter des questions.
+        </div>
+    </div>
+</div>
+{% endblock %}

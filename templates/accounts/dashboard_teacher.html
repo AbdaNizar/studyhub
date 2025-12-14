@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Enseignant - StudyHub{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+                <h2 class="fw-bold mb-2">
+                    <i class="bi bi-mortarboard text-primary"></i> 
+                    Dashboard Enseignant
+                </h2>
+                <p class="text-secondary-custom mb-0">
+                    Bienvenue, {{ request.user.get_full_name|default:request.user.username }}
+                </p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a class="btn btn-primary" href="{% url 'upload_material' %}">
+                    <i class="bi bi-file-earmark-plus"></i> Ajouter un support
+                </a>
+                <a class="btn btn-success" href="{% url 'create_assignment' %}">
+                    <i class="bi bi-clipboard-plus"></i> Créer un devoir
+                </a>
+                <a class="btn btn-warning" href="{% url 'create_quiz' %}">
+                    <i class="bi bi-list-check"></i> Créer un quiz
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques principales -->
+<div class="row g-3 mb-4">
+
+    <!-- Étudiants -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card rounded-4 shadow-sm h-100">
+            <div class="card-body text-center p-4">
+                <div class="mb-3">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center"
+                         style="width: 60px; height: 60px;">
+                        <i class="bi bi-people fs-2 text-primary"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold text-primary mb-2">{{ total_students }}</h3>
+                <small class="text-white-50">Étudiants</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Devoirs créés -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card rounded-4 shadow-sm h-100">
+            <div class="card-body text-center p-4">
+                <div class="mb-3">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center"
+                         style="width: 60px; height: 60px;">
+                        <i class="bi bi-clipboard-check fs-2 text-success"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold text-success mb-2">{{ total_assignments }}</h3>
+                <small class="text-white-50">Devoirs créés</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- À corriger -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card rounded-4 shadow-sm h-100">
+            <div class="card-body text-center p-4">
+                <div class="mb-3">
+                    <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center"
+                         style="width: 60px; height: 60px;">
+                        <i class="bi bi-exclamation-circle fs-2 text-warning"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold text-warning mb-2">{{ pending_grading }}</h3>
+                <small class="text-white-50">À corriger</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supports -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card rounded-4 shadow-sm h-100">
+            <div class="card-body text-center p-4">
+                <div class="mb-3">
+                    <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center"
+                         style="width: 60px; height: 60px;">
+                        <i class="bi bi-file-earmark-pdf fs-2 text-danger"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold text-danger mb-2">{{ total_materials }}</h3>
+                <small class="text-white-50">Supports</small>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Graphique des soumissions (simulé) -->
+<div class="row mb-4">
+    <div class="col-lg-8 mb-4">
+        <div class="card hover-lift h-100">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-graph-up text-primary"></i> 
+                    Aperçu des activités
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3">
+                            <div class="display-6 fw-bold text-primary">{{ completed_assignments_count }}</div>
+                            <div class="text-secondary-custom small">Devoirs complétés</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3">
+                            <div class="display-6 fw-bold text-success">{{ total_assignments }}</div>
+                            <div class="text-secondary-custom small">Total devoirs</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3">
+                            <div class="display-6 fw-bold text-warning">
+                                {% widthratio completed_assignments_count total_assignments 100 %}%
+                            </div>
+                            <div class="text-secondary-custom small">Taux de complétion</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="progress" style="height: 10px;">
+                    <div class="progress-bar bg-success" style="width: {% widthratio completed_assignments_count total_assignments 100 %}%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Événements à venir -->
+    <div class="col-lg-4 mb-4">
+        <div class="card hover-lift h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-calendar-event text-info"></i> 
+                    Événements
+                </h5>
+                <a href="{% url 'create_event' %}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus"></i>
+                </a>
+            </div>
+            <div class="card-body">
+                {% if upcoming_events %}
+                    <div class="list-group list-group-flush">
+                        {% for event in upcoming_events %}
+                        <div class="list-group-item bg-transparent border-0 px-0 py-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-calendar3 text-info"></i>
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold small">{{ event.title }}</div>
+                                    <small class="text-muted">{{ event.event_date|date:"d/m H:i" }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="bi bi-calendar-x text-muted" style="font-size: 2rem;"></i>
+                        <p class="text-muted small mt-2 mb-0">Aucun événement</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Mes classes -->
+<div class="card mb-4 hover-lift">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="bi bi-door-open text-primary"></i> 
+            Mes classes
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for classroom in my_classes %}
+            <div class="col-md-6 col-lg-4 mb-3">
+                <div class="card border hover-lift h-100" style="border-left: 4px solid {{ classroom.color|default:'#6366f1' }} !important;">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3">{{ classroom.name }}</h6>
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <small class="text-secondary-custom">
+                                <i class="bi bi-people"></i> 
+                                {{ classroom.members.count }} étudiants
+                            </small>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <a href="{% url 'class_detail' classroom.id %}" class="btn btn-sm btn-primary flex-grow-1">
+                                <i class="bi bi-eye"></i> Voir
+                            </a>
+                            <a href="{% url 'class_chat' classroom.id %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-chat-dots"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="bi bi-folder-x text-muted" style="font-size: 3rem;"></i>
+                    <p class="text-secondary-custom mt-3">Aucune classe créée pour le moment.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Soumissions récentes -->
+<div class="card hover-lift">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="bi bi-clock-history text-warning"></i> 
+            Soumissions récentes
+        </h5>
+        <a href="{% url 'teacher_assignments' %}" class="btn btn-sm btn-primary">
+            Voir tout
+        </a>
+    </div>
+    <div class="card-body">
+        {% if recent_submissions %}
+            <div class="table-responsive">
+                <table class="table table-dark table-striped">
+                    <thead>
+                        <tr>
+                            <th>Étudiant</th>
+                            <th>Devoir</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for submission in recent_submissions %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if submission.student.profile_picture %}
+                                        <img src="{{ submission.student.profile_picture.url }}" 
+                                             class="rounded-circle" 
+                                             style="width: 32px; height: 32px; object-fit: cover;">
+                                    {% else %}
+                                        <i class="bi bi-person-circle" style="font-size: 1.5rem;"></i>
+                                    {% endif %}
+                                    <span>{{ submission.student.get_full_name|default:submission.student.username }}</span>
+                                </div>
+                            </td>
+                            <td>{{ submission.assignment.title|truncatewords:5 }}</td>
+                            <td>
+                                <small class="text-muted">
+                                    {{ submission.submitted_at|date:"d/m/Y H:i" }}
+                                </small>
+                            </td>
+                            <td>
+                                {% if submission.score is not None %}
+                                    <span class="badge bg-success">
+                                        Noté: {{ submission.score }}/{{ submission.assignment.max_score }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-warning">En attente</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if submission.score is None %}
+                                    <a href="{% url 'grade_submission' submission.id %}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-pencil"></i> Noter
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'grade_submission' submission.id %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i> Voir
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                <p class="text-secondary-custom mt-3">Aucune soumission récente.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

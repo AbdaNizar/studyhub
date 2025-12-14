@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold mb-0">
+        <i class="bi bi-bar-chart"></i> Statistiques de la classe
+    </h2>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card rounded-4 shadow-sm">
+            <div class="card-body text-center">
+                <div class="fs-2 fw-bold text-warning">{{ total_students }}</div>
+                <small class="text-white-50">Étudiants</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card rounded-4 shadow-sm">
+            <div class="card-body text-center">
+                <div class="fs-2 fw-bold text-warning">{{ total_assignments }}</div>
+                <small class="text-white-50">Devoirs créés</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card rounded-4 shadow-sm">
+            <div class="card-body text-center">
+                <div class="fs-2 fw-bold text-warning">{{ avg_score|floatformat:1 }}%</div>
+                <small class="text-white-50">Moyenne générale</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card rounded-4 shadow-sm">
+    <div class="card-body">
+        <h5 class="text-white-50">Détails par classe</h5>
+        
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Classe</th>
+                        <th>Étudiants</th>
+                        <th>Devoirs</th>
+                        <th>Soumissions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in class_stats %}
+                    <tr>
+                        <td>
+                            <div class="text-white-50">{{ stat.classroom.name }}</div>
+                        </td>
+                        <td>{{ stat.students_count }}</td>
+                        <td>{{ stat.assignments_count }}</td>
+                        <td>{{ stat.submissions_count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

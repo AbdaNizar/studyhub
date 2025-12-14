@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'calendar' %}" class="btn btn-outline-light btn-sm">
+        <i class="bi bi-arrow-left"></i> Retour au calendrier
+    </a>
+</div>
+
+<div class="card rounded-4 shadow-sm">
+    <div class="card-body">
+        <h3 class="text-white-50">Créer un événement</h3>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label class="form-label">Classe</label>
+                {{ form.course_class }}
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Titre</label>
+                {{ form.title }}
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Description</label>
+                {{ form.description }}
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Type d'événement</label>
+                {{ form.event_type }}
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Date de début</label>
+                    {{ form.event_date }}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Date de fin (optionnel)</label>
+                    {{ form.end_date }}
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-warning">
+                <i class="bi bi-plus-lg"></i> Créer l'événement
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

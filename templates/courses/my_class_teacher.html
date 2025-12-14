@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="fw-bold mb-3">Mes classes</h2>
+
+{% for c in classes %}
+<div class="card rounded-4 mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <div class="text-white-50">{{ c.name }}</div>
+                <div class="text-white-50 small">Étudiants: {{ c.members.count }}</div>
+            </div>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-light btn-sm" href="{% url 'class_detail' c.id %}">Supports</a>
+                <a class="btn btn-outline-warning btn-sm" href="{% url 'class_chat' c.id %}">Chat</a>
+            </div>
+        </div>
+
+        <hr class="hr-soft">
+        <div class="text-white-50 small mb-2">DM étudiants :</div>
+        <div class="d-flex flex-wrap gap-2">
+            {% for s in c.members.all %}
+            {% if s.role == "student" and s.is_active %}
+            <a class="btn btn-dark btn-sm" href="{% url 'dm_chat' s.id %}">{{ s.username }}</a>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="text-white-50">Aucune classe (crée-la dans l’admin et assigne-toi comme teacher).</div>
+{% endfor %}
+{% endblock %}

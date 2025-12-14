@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row align-items-center min-vh-100">
+    <div class="col-lg-6 mb-5 mb-lg-0">
+        <h1 class="display-3 fw-bold mb-4">
+            Bienvenue sur <span class="text-warning">StudyHub</span>
+        </h1>
+
+        <div class="d-flex gap-3">
+            <a href="{% url 'register' %}" class="btn btn-warning btn-lg px-4">
+                <i class="bi bi-person-plus"></i> S'inscrire
+            </a>
+            <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg px-4">
+                <i class="bi bi-box-arrow-in-right"></i> Se connecter
+            </a>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card rounded-4 shadow-lg border-3 p-4">
+            <div class="card-body">
+                <h3 class="fw-bold mb-4">Fonctionnalités</h3>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="p-3 mb-2 bg-gradient-dark text-white rounded-3">
+                            <i class="bi bi-file-earmark-pdf fs-2 text-warning d-block mb-2"></i>
+                            <h6 class="fw-semibold">Supports de cours</h6>
+                            <small class="text-white-50">Partagez et accédez aux PDF</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 mb-2 bg-gradient-dark text-white rounded-3">
+                            <i class="bi bi-clipboard-check fs-2 text-warning d-block mb-2"></i>
+                            <h6 class="fw-semibold">Devoirs</h6>
+                            <small class="text-white-50">Créez et soumettez des devoirs</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 mb-2 bg-gradient-dark text-white rounded-3">
+                            <i class="bi bi-patch-question fs-2 text-warning d-block mb-2"></i>
+                            <h6 class="fw-semibold">Quiz interactifs</h6>
+                            <small class="text-white-50">Évaluez vos connaissances</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 mb-2 bg-gradient-dark text-white rounded-3">
+                            <i class="bi bi-chat-dots fs-2 text-warning d-block mb-2"></i>
+                            <h6 class="fw-semibold">Chat en temps réel</h6>
+                            <small class="text-white-50">Communiquez avec votre classe</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

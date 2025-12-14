@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-lg rounded-4">
+            <div class="card-body p-4">
+                <h3 class="mb-1 fw-bold">Créer un compte</h3>
+                <p class="text-white-50 mb-4">Le compte sera activé par l’admin (email ensuite).</p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        {{ form.username }}
+                    </div>
+                     <div class="mb-3">
+                        <label class="form-label">Nom</label>
+                        {{ form.last_name }}
+                    </div>
+                     <div class="mb-3">
+                        <label class="form-label">Prénom</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        {{ form.email }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Rôle</label>
+                        {{ form.role }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mot de passe</label>
+                        {{ form.password1 }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Confirmer</label>
+                        {{ form.password2 }}
+                    </div>
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger">{{ form.errors }}</div>
+                    {% endif %}
+
+                    <button class="btn btn-warning w-100 fw-semibold">Créer</button>
+                </form>
+
+                <div class="mt-3 text-center">
+                    <span class="text-white-50">Déjà un compte ?</span>
+                    <a href="{% url 'login' %}">Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

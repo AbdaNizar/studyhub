@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'manage_quiz_questions' quiz.id %}" class="btn btn-outline-light btn-sm">
+        <i class="bi bi-arrow-left"></i> Retour aux questions
+    </a>
+</div>
+
+<div class="card rounded-4 shadow-sm">
+    <div class="card-body">
+        <h3 class="text-white-50">Ajouter une question</h3>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label class="form-label">Question</label>
+                {{ form.question_text }}
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Type de question</label>
+                    {{ form.question_type }}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Points</label>
+                    {{ form.points }}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Ordre</label>
+                    {{ form.order }}
+                </div>
+            </div>
+            
+            <hr class="hr-soft my-4">
+            
+            <h5 class="fw-bold mb-3">Choix de réponses</h5>
+            
+            {% for i in "1234" %}
+            <div class="card bg-dark mb-3">
+                <div class="card-body">
+                    <div class="d-flex gap-3 align-items-start">
+                        <div class="flex-grow-1">
+                            <label class="form-label">Choix {{ forloop.counter }}</label>
+                            <input type="text" name="choice_{{ forloop.counter }}" 
+                                   class="form-control" 
+                                   placeholder="Entrez le texte du choix" 
+                                   required>
+                        </div>
+                        <div class="form-check mt-4">
+                            <input class="form-check-input" type="checkbox" 
+                                   name="correct_{{ forloop.counter }}" 
+                                   id="correct_{{ forloop.counter }}">
+                            <label class="form-check-label" for="correct_{{ forloop.counter }}">
+                                Correct
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> Cochez la case "Correct" pour indiquer la bonne réponse. 
+                Au moins une réponse doit être marquée comme correcte.
+            </div>
+            
+            <button type="submit" class="btn btn-warning">
+                <i class="bi bi-plus-lg"></i> Ajouter la question
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-light btn-sm">
+        <i class="bi bi-arrow-left"></i> Retour au dashboard
+    </a>
+</div>
+
+<div class="card rounded-4 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="fw-bold mb-2">{{ quiz.title }}</h3>
+                <p class="text-white-50 mb-0">{{ quiz.description }}</p>
+            </div>
+            <span class="badge {% if quiz.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                {% if quiz.is_active %}Actif{% else %}Inactif{% endif %}
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">Questions ({{ questions.count }})</h5>
+    <a href="{% url 'add_quiz_question' quiz.id %}" class="btn btn-warning">
+        <i class="bi bi-plus-lg"></i> Ajouter une question
+    </a>
+</div>
+
+{% if questions %}
+<div class="row g-3">
+    {% for question in questions %}
+    <div class="col-12">
+        <div class="card rounded-4 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="flex-grow-1">
+                        <h6 class="fw-bold mb-2">
+                            Question {{ question.order }}
+                            <span class="badge badge-soft ms-2">{{ question.points }} point(s)</span>
+                        </h6>
+                        <p class="mb-3">{{ question.question_text }}</p>
+                        
+                        <div class="ms-3">
+                            {% for choice in question.choices.all %}
+                            <div class="d-flex align-items-center mb-2">
+                                {% if choice.is_correct %}
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                {% else %}
+                                <i class="bi bi-circle me-2 text-white-50"></i>
+                                {% endif %}
+                                <span {% if choice.is_correct %}class="fw-semibold text-success"{% endif %}>
+                                    {{ choice.choice_text }}
+                                </span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <a href="{% url 'delete_quiz_question' question.id %}" 
+                       class="btn btn-outline-danger btn-sm"
+                       onclick="return confirm('Supprimer cette question ?')">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card rounded-4 shadow-sm">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-question-circle fs-1 text-white-50 d-block mb-3"></i>
+        <p class="text-white-50 mb-3">Aucune question pour le moment</p>
+        <a href="{% url 'add_quiz_question' quiz.id %}" class="btn btn-warning">
+            <i class="bi bi-plus-lg"></i> Ajouter la première question
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<div class="mt-4">
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-light">
+        <i class="bi bi-check2"></i> Terminer
+    </a>
+</div>
+{% endblock %}

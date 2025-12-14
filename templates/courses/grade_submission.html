@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'teacher_assignments' %}" class="btn btn-outline-light btn-sm">
+        <i class="bi bi-arrow-left"></i> Retour aux devoirs
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card rounded-4 shadow-sm">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">Informations sur la soumission</h5>
+                
+                <div class="mb-3">
+                    <small class="text-white-50">Étudiant</small>
+                    <div class="text-white-50">{{ submission.student.get_full_name }}</div>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-white-50">Devoir</small>
+                    <div class="text-white-50">{{ submission.assignment.title }}</div>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-white-50">Soumis le</small>
+                    <div>{{ submission.submitted_at|date:"d/m/Y à H:i" }}</div>
+                    {% if submission.is_late %}
+                    <span class="badge bg-danger mt-1">En retard</span>
+                    {% else %}
+                    <span class="badge bg-success mt-1">À temps</span>
+                    {% endif %}
+                </div>
+                
+                {% if submission.text_response %}
+                <div class="mb-3">
+                    <small class="text-white-50">Réponse écrite</small>
+                    <div class="p-3 bg-dark rounded mt-1">{{ submission.text_response }}</div>
+                </div>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <small class="text-white-50">Fichier soumis</small>
+                    <div class="mt-1">
+                        <a href="{{ submission.file.url }}" target="_blank" class="btn btn-outline-warning btn-sm">
+                            <i class="bi bi-download"></i> Télécharger
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card rounded-4 shadow-sm">
+            <div class="card-body">
+                <h5 class="text-white-50">Noter la soumission</h5>
+                
+                {% if submission.score is not None %}
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle"></i> Cette soumission a déjà été notée: 
+                    <strong>{{ submission.score }}/{{ submission.assignment.max_score }}</strong>
+                </div>
+                {% endif %}
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Note (sur {{ submission.assignment.max_score }})</label>
+                        <input type="number" name="score" class="form-control" 
+                               min="0" max="{{ submission.assignment.max_score }}" 
+                               value="{{ submission.score|default:'' }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Feedback (optionnel)</label>
+                        <textarea name="feedback" class="form-control" rows="5">{{ submission.feedback }}</textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="bi bi-check2"></i> Attribuer la note
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

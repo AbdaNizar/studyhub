@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card rounded-4 shadow-sm text-center">
+            <div class="card-body p-4">
+                {% if user.profile_picture %}
+                <img src="{{ user.profile_picture.url }}" alt="Profile" class="rounded-circle mb-3" style="width: 120px; height: 120px; object-fit: cover;">
+                {% else %}
+                <div class="bg-warning rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 120px; height: 120px;">
+                    <i class="bi bi-person-fill fs-1 text-dark"></i>
+                </div>
+                {% endif %}
+                
+                <h4 class="fw-bold mb-1">{{ user.get_full_name }}</h4>
+                <p class="text-white-50 mb-3">@{{ user.username }}</p>
+                
+                <span class="badge {% if user.is_teacher %}bg-info{% else %}bg-success{% endif %} mb-3">
+                    <i class="bi bi-{% if user.is_teacher %}person-workspace{% else %}person{% endif %}"></i>
+                    {% if user.is_teacher %}Enseignant{% else %}Étudiant{% endif %}
+                </span>
+                
+                <div class="mb-3">
+                    <a href="{% url 'edit_profile' %}" class="btn btn-warning btn-sm w-100">
+                        <i class="bi bi-pencil"></i> Modifier le profil
+                    </a>
+                </div>
+                
+                {% if user.is_student and user.assigned_class %}
+                <div class="mb-3">
+                    <small class="text-white-50">Classe</small>
+                    <div class="fw-semibold">{{ user.assigned_class.name }}</div>
+                </div>
+                {% endif %}
+                
+                {% if user.bio %}
+                <div class="text-start mt-3">
+                    <small class="text-white-50">Bio</small>
+                    <p class="small mb-0">{{ user.bio }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if user.is_student %}
+        <div class="card rounded-4 shadow-sm mt-3">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="bi bi-trophy"></i> Badges</h6>
+                {% if user.earned_badges.all %}
+                <div class="row g-2">
+                    {% for user_badge in user.earned_badges.all %}
+                    <div class="col-4 text-center">
+                        <div class="p-2 bg-dark rounded">
+                            <i class="bi {{ user_badge.badge.icon }} fs-3" style="color: {{ user_badge.badge.color }}"></i>
+                            <div class="small mt-1">{{ user_badge.badge.name }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-white-50 small mb-0">Aucun badge pour le moment</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-lg-8">
+        <div class="card rounded-4 shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="bi bi-info-circle"></i> Informations</h5>
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <small class="text-white-50">Email</small>
+                        <div class="fw-semibold">{{ user.email }}</div>
+                    </div>
+                    
+                    {% if user.phone %}
+                    <div class="col-md-6">
+                        <small class="text-white-50">Téléphone</small>
+                        <div class="fw-semibold">{{ user.phone }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if user.date_of_birth %}
+                    <div class="col-md-6">
+                        <small class="text-white-50">Date de naissance</small>
+                        <div class="fw-semibold">{{ user.date_of_birth|date:"d/m/Y" }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if user.address %}
+                    <div class="col-md-12">
+                        <small class="text-white-50">Adresse</small>
+                        <div class="fw-semibold">{{ user.address }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="card rounded-4 shadow-sm">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="bi bi-bar-chart"></i> Statistiques</h5>
+                
+                {% if user.is_student %}
+                <div class="row g-3 text-center">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-dark rounded-3">
+                            <div class="fs-2 fw-bold text-warning">{{ total_submissions }}</div>
+                            <small class="text-white-50">Devoirs soumis</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-dark rounded-3">
+                            <div class="fs-2 fw-bold text-warning">{{ average_score|floatformat:1 }}%</div>
+                            <small class="text-white-50">Moyenne</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-dark rounded-3">
+                            <div class="fs-2 fw-bold text-warning">{{ quiz_attempts }}</div>
+                            <small class="text-white-50">Quiz passés</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-dark rounded-3">
+                            <div class="fs-2 fw-bold text-warning">{{ user.total_points }}</div>
+                            <small class="text-white-50">Points</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-dark rounded-3">
+                            <div class="fs-2 fw-bold text-warning">{{ user.streak_days }}</div>
+                            <small class="text-white-50">Jours consécutifs</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-dark rounded-3">
+                            <div class="fs-2 fw-bold text-warning">{{ user.earned_badges.count }}</div>
+                            <small class="text-white-50">Badges</small>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="row g-3 text-center">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-dark rounded-3">
+                            <div class="fs-2 fw-bold text-warning">{{ total_classes }}</div>
+                            <small class="text-white-50">Classes</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-dark rounded-3">
+                            <div class="fs-2 fw-bold text-warning">{{ total_students }}</div>
+                            <small class="text-white-50">Étudiants</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-dark rounded-3">
+                            <div class="fs-2 fw-bold text-warning">{{ total_materials }}</div>
+                            <small class="text-white-50">Supports</small>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

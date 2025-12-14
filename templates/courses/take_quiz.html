@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'student_quizzes' %}" class="btn btn-outline-light btn-sm">
+        <i class="bi bi-arrow-left"></i> Retour aux quiz
+    </a>
+</div>
+
+<div class="card rounded-4 shadow-sm mb-4">
+    <div class="card-body">
+        <h3 class="fw-bold mb-3">{{ quiz.title }}</h3>
+        <div class="d-flex gap-3 mb-3">
+            <span class="badge badge-soft">{{ quiz.course_class.name }}</span>
+            {% if quiz.time_limit %}
+            <span class="badge bg-info"><i class="bi bi-clock"></i> {{ quiz.time_limit }} minutes</span>
+            {% endif %}
+            <span class="badge bg-warning text-dark">{{ quiz.passing_score }}% requis</span>
+        </div>
+        {% if quiz.description %}
+        <p class="text-white-50">{{ quiz.description }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    
+    {% for question in questions %}
+    <div class="card rounded-4 shadow-sm mb-3">
+        <div class="card-body">
+            <h6 class="fw-bold mb-3">
+                Question {{ forloop.counter }} 
+                <span class="badge badge-soft">{{ question.points }} point(s)</span>
+            </h6>
+            <p class="mb-3">{{ question.question_text }}</p>
+            
+            <div class="form-group">
+                {% for choice in question.choices.all %}
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="radio" 
+                           name="question_{{ question.id }}" 
+                           id="choice_{{ choice.id }}" 
+                           value="{{ choice.id }}" required>
+                    <label class="form-check-label" for="choice_{{ choice.id }}">
+                        {{ choice.choice_text }}
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    
+    <div class="text-center">
+        <button type="submit" class="btn btn-warning btn-lg px-5">
+            <i class="bi bi-send"></i> Soumettre le quiz
+        </button>
+    </div>
+</form>
+{% endblock %}

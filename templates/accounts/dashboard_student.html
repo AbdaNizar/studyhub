@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Étudiant - StudyHub{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+                <h2 class="fw-bold mb-2">
+                    <i class="bi bi-speedometer2 text-primary"></i> 
+                    Bienvenue, {{ request.user.get_full_name|default:request.user.username }} !
+                </h2>
+                <p class="text-secondary-custom mb-0">
+                    <i class="bi bi-door-open"></i> Classe: 
+                    <span class="badge badge-soft">{{ classroom.name }}</span>
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <a class="btn btn-primary" href="{% url 'class_chat' classroom.id %}">
+                    <i class="bi bi-chat-dots"></i> Chat de classe
+                </a>
+                <a class="btn btn-outline-light" href="{% url 'calendar' %}">
+                    <i class="bi bi-calendar3"></i> Calendrier
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card rounded-4 shadow-sm h-100">
+            <div class="card-body text-center p-4">
+                <div class="mb-3">
+                    <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" 
+                         style="width: 60px; height: 60px;">
+                        <i class="bi bi-clipboard-check fs-2 text-warning"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold text-warning mb-2">{{ pending_assignments }}</h3>
+                <small class="text-white-50">Devoirs en attente</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card rounded-4 shadow-sm h-100">
+            <div class="card-body text-center p-4">
+                <div class="mb-3">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" 
+                         style="width: 60px; height: 60px;">
+                        <i class="bi bi-check-circle fs-2 text-success"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold text-success mb-2">{{ completed_assignments }}</h3>
+                <small class="text-white-50">Devoirs complétés</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card rounded-4 shadow-sm h-100">
+            <div class="card-body text-center p-4">
+                <div class="mb-3">
+                    <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" 
+                         style="width: 60px; height: 60px;">
+                        <i class="bi bi-trophy fs-2 text-info"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold text-info mb-2">{{ user.total_points }}</h3>
+                <small class="text-white-50">Points totaux</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card rounded-4 shadow-sm h-100">
+            <div class="card-body text-center p-4">
+                <div class="mb-3">
+                    <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" 
+                         style="width: 60px; height: 60px;">
+                        <i class="bi bi-bell fs-2 text-danger"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold text-danger mb-2">{{ unread_notifications }}</h3>
+                <small class="text-white-50">Notifications</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Badges obtenus -->
+{% if user_badges %}
+<div class="card mb-4 hover-lift">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="bi bi-trophy-fill text-warning"></i> 
+            Vos badges
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="d-flex flex-wrap gap-3">
+            {% for user_badge in user_badges %}
+            <div class="badge-display" title="{{ user_badge.badge.description }}">
+                <i class="{{ user_badge.badge.icon }} badge-icon" style="color: {{ user_badge.badge.color }};"></i>
+                <div>
+                    <div class="fw-bold">{{ user_badge.badge.name }}</div>
+                    <small class="text-muted">{{ user_badge.earned_at|date:"d/m/Y" }}</small>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Événements à venir -->
+{% if events %}
+<div class="card mb-4 hover-lift">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="bi bi-calendar-event text-info"></i> 
+            Événements à venir
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="list-group list-group-flush">
+            {% for event in events %}
+            <div class="list-group-item bg-transparent border-0 d-flex align-items-center justify-content-between py-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="text-center" style="min-width: 60px;">
+                        <div class="fw-bold" style="font-size: 1.5rem;">{{ event.event_date|date:"d" }}</div>
+                        <div class="text-muted small">{{ event.event_date|date:"M" }}</div>
+                    </div>
+                    <div>
+                        <div class="text-white-50">{{ event.title }}</div>
+                        <div class="text-secondary-custom small">
+                            <i class="bi bi-clock"></i> 
+                            {{ event.event_date|date:"H:i" }}
+                        </div>
+                    </div>
+                </div>
+                <span class="badge badge-{% if event.event_type == 'exam' %}danger{% elif event.event_type == 'assignment' %}warning{% else %}info{% endif %}">
+                    {{ event.get_event_type_display }}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row">
+    <!-- Devoirs en attente -->
+    <div class="col-lg-6 mb-4">
+        <div class="card hover-lift h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-clipboard-check text-warning"></i> 
+                    Devoirs à faire
+                </h5>
+                <a href="{% url 'student_assignments' %}" class="btn btn-sm btn-primary">
+                    Voir tout
+                </a>
+            </div>
+            <div class="card-body">
+                {% if assignments %}
+                    <div class="list-group list-group-flush">
+                        {% for assignment in assignments|slice:":5" %}
+                        <div class="list-group-item bg-transparent border-0 py-3">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div class="text-white-50">{{ assignment.title }}</div>
+                                {% if assignment.is_overdue %}
+                                    <span class="badge bg-danger">En retard</span>
+                                {% else %}
+                                    <span class="badge bg-success">À temps</span>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-secondary-custom">
+                                    <i class="bi bi-calendar3"></i> 
+                                    Date limite: {{ assignment.due_date|date:"d/m/Y H:i" }}
+                                </small>
+                                <a href="{% url 'submit_assignment' assignment.id %}" class="btn btn-sm btn-outline-primary">
+                                    Soumettre
+                                </a>
+                            </div>
+                            <div class="progress mt-2" style="height: 4px;">
+                                {% if assignment.is_overdue %}
+                                    <div class="progress-bar bg-danger" style="width: 100%;"></div>
+                                {% else %}
+                                    <div class="progress-bar bg-success" style="width: 50%;"></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-check-circle text-success" style="font-size: 3rem;"></i>
+                        <p class="text-secondary-custom mt-3">Aucun devoir en attente !</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Supports de cours -->
+    <div class="col-lg-6 mb-4">
+        <div class="card hover-lift h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-file-earmark-pdf text-danger"></i> 
+                    Supports de cours
+                </h5>
+                <a href="{% url 'my_class' %}" class="btn btn-sm btn-primary">
+                    Voir tout
+                </a>
+            </div>
+            <div class="card-body">
+                {% if materials %}
+                    {% for material in materials|slice:":5" %}
+                    <div class="material-card">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-file-earmark-pdf material-icon"></i>
+                            <div class="flex-grow-1">
+                                <div class="text-white-50">{{ material.title }}</div>
+                                <small class="text-secondary-custom">
+                                    <i class="bi bi-clock"></i> 
+                                    {{ material.uploaded_at|date:"d/m/Y" }}
+                                    {% if material.views_count > 0 %}
+                                        | <i class="bi bi-eye"></i> {{ material.views_count }} vues
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{{ material.pdf.url }}" target="_blank" class="btn btn-sm btn-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{% url 'download_material' material.id %}" class="btn btn-sm btn-success">
+                                <i class="bi bi-download"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-file-earmark-x text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-secondary-custom mt-3">Aucun support disponible pour le moment.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quiz récents -->
+{% if recent_quizzes %}
+<div class="card hover-lift">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="bi bi-question-circle text-info"></i> 
+            Quiz disponibles
+        </h5>
+        <a href="{% url 'student_quizzes' %}" class="btn btn-sm btn-primary">
+            Voir tout
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for quiz in recent_quizzes %}
+            <div class="col-md-6 mb-3">
+                <div class="card border hover-lift h-100">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3">{{ quiz.title }}</h6>
+                        <p class="text-secondary-custom small mb-3">{{ quiz.description|truncatewords:20 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="small text-muted">
+                                {% if quiz.time_limit %}
+                                    <i class="bi bi-clock"></i> {{ quiz.time_limit }} min
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'take_quiz' quiz.id %}" class="btn btn-sm btn-primary">
+                                Commencer
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

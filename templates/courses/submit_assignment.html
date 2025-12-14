@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'student_assignments' %}" class="btn btn-outline-light btn-sm">
+        <i class="bi bi-arrow-left"></i> Retour aux devoirs
+    </a>
+</div>
+
+<div class="card rounded-4 shadow-sm mb-4">
+    <div class="card-body">
+        <h3 class="fw-bold mb-3">{{ assignment.title }}</h3>
+        <div class="d-flex gap-3 mb-3">
+            <span class="badge badge-soft">{{ assignment.course_class.name }}</span>
+            <span class="badge bg-info">{{ assignment.max_score }} points</span>
+            {% if assignment.is_overdue %}
+            <span class="badge bg-danger">Date limite dépassée</span>
+            {% endif %}
+        </div>
+        <p class="text-white-50">{{ assignment.description }}</p>
+        <div class="small text-white-50">
+            <i class="bi bi-calendar"></i> Date limite: {{ assignment.due_date|date:"d/m/Y à H:i" }}
+        </div>
+    </div>
+</div>
+
+<div class="card rounded-4 shadow-sm">
+    <div class="card-body">
+        <h5 class="text-white-50">Soumettre votre travail</h5>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label class="form-label">Fichier (obligatoire)</label>
+                {{ form.file }}
+                <small class="text-white-50 d-block mt-1">Formats acceptés: PDF, DOC, DOCX, ZIP</small>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Réponse écrite (optionnel)</label>
+                {{ form.text_response }}
+            </div>
+            
+            <button type="submit" class="btn btn-warning">
+                <i class="bi bi-send"></i> Soumettre le devoir
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
